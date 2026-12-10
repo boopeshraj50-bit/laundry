@@ -1,0 +1,16 @@
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, sans-serif; background: #f4f7fb; color: #222; }
+.container { max-width: 900px; margin: 0 auto; padding: 16px; }
+header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+.card { background: #fff; padding: 16px; border-radius: 10px; box-shadow: 0 1px 4px #0002; display: flex; flex-direction: column; gap: 10px; max-width: 380px; margin-bottom: 20px; }
+input, select { padding: 8px; border: 1px solid #ccd; border-radius: 6px; }
+button { padding: 8px 12px; border: 0; border-radius: 6px; background: #2563eb; color: #fff; cursor: pointer; }
+button:disabled { opacity: .6; }
+button.sm { padding: 4px 8px; margin-right: 4px; }
+button.red { background: #dc2626; }
+.msg { color: #b91c1c; margin: 0; }
+.link { color: #2563eb; cursor: pointer; margin: 0; }
+table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 10px; overflow: hidden; }
+th, td { padding: 8px; text-align: left; border-bottom: 1px solid #eee; font-size: 14px; }
+th { background: #e8eefc; }
+.badge { background: #dbeafe; padding: 2px 8px; border-radius: 10px; }
