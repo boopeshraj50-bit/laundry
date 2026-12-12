@@ -83,7 +83,7 @@ Import the same GitHub repository:
 Set this Vercel environment variable:
 - `VITE_API_URL` = `https://YOUR-RENDER-SERVICE.onrender.com/api`
 
-After deployment, ensure Render's `FRONTEND_URL` matches the exact Vercel domain, then redeploy the backend if you changed it.
+Production builds default to `https://laundry-nuyr.onrender.com/api` when `VITE_API_URL` is unset. Set it explicitly if using a different backend. Ensure Render's `FRONTEND_URL` matches the exact deployed Vercel origin (scheme and domain, no trailing slash), then redeploy the backend if you changed it.
 
 ## API reference
 

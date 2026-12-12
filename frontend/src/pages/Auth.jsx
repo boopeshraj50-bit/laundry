@@ -24,7 +24,7 @@ export default function Auth({ onLogin }) {
         setForm((current) => ({ ...current, password: '' }));
       }
     } catch (error) {
-      setMsg(error.response?.data?.message || (error.code === 'ECONNABORTED' ? 'The server took too long to respond.' : 'Unable to connect to the server. Check the API URL and backend status.'));
+      setMsg(error.response?.data?.message || (error.code === 'ECONNABORTED' ? 'The server took too long to respond.' : 'Unable to reach the API. Check the production API URL and backend CORS allowed origin.'));
     } finally {
       setLoading(false);
     }
