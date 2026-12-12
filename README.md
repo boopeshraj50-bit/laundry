@@ -89,7 +89,7 @@ Production builds default to `https://laundry-nuyr.onrender.com/api` when `VITE_
 
 Base URL: `https://laundry-nuyr.onrender.com`
 
-All authenticated endpoints use `Authorization: Bearer <token>`. Import [`postman/Laundry API.postman_collection.json`](./postman/Laundry%20API.postman_collection.json) into Postman, set the `adminEmail`, `customerEmail`, and `password` variables, and run the login requests; their scripts save the tokens.
+All authenticated endpoints use `Authorization: Bearer <token>`. Import [`postman/Laundry API.postman_collection.json`](./postman/Laundry%20API.postman_collection.json) into Postman and set `adminEmail`, `customerEmail`, `adminPassword`, and `customerPassword` in a local Postman environment. Run the Authentication folder first; its login scripts save the bearer tokens. Then run the Orders folder to create an order, save its ID, update it, and delete it.
 
 ### Authentication
 

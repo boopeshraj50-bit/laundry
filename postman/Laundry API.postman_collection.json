@@ -2,14 +2,15 @@
   "info": {
     "_postman_id": "bc331f19-91c3-4f4b-a90e-891528083e4a",
     "name": "Laundry API",
-    "description": "Authentication, order, and service endpoints for the Laundry app. The admin role is granted only when the registering email matches the backend ADMIN_EMAIL setting.",
+    "description": "Authentication, order, and service requests for the Laundry app. Set adminEmail, customerEmail, adminPassword, and customerPassword in a local Postman environment before sending requests. Admin access is granted only when the registering email matches the backend ADMIN_EMAIL setting. Run Authentication before Orders; the order requests create an order, save its ID, update it, and delete it.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
     { "key": "baseUrl", "value": "https://laundry-nuyr.onrender.com" },
     { "key": "adminEmail", "value": "" },
     { "key": "customerEmail", "value": "" },
-    { "key": "password", "value": "" },
+    { "key": "adminPassword", "value": "" },
+    { "key": "customerPassword", "value": "" },
     { "key": "adminToken", "value": "" },
     { "key": "customerToken", "value": "" },
     { "key": "orderId", "value": "" },
@@ -21,39 +22,73 @@
       "item": [
         {
           "name": "Register admin account (ADMIN_EMAIL only)",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Registration succeeded or this account already exists', function () {",
+            "  pm.expect([201, 409]).to.include(pm.response.code);",
+            "});",
+            "if (pm.response.code === 201) {",
+            "  pm.test('Configured admin email receives admin role', function () {",
+            "    pm.expect(pm.response.json().user.role).to.eql('admin');",
+            "  });",
+            "}"
+          ] } }],
           "request": {
             "method": "POST",
             "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Admin Name\",\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"{{password}}\"\n}", "options": { "raw": { "language": "json" } } },
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Admin Name\",\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"{{adminPassword}}\"\n}", "options": { "raw": { "language": "json" } } },
             "url": "{{baseUrl}}/api/auth/register"
           }
         },
         {
           "name": "Register customer",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Registration succeeded or this account already exists', function () {",
+            "  pm.expect([201, 409]).to.include(pm.response.code);",
+            "});",
+            "if (pm.response.code === 201) {",
+            "  pm.test('New non-admin account receives customer role', function () {",
+            "    pm.expect(pm.response.json().user.role).to.eql('customer');",
+            "  });",
+            "}"
+          ] } }],
           "request": {
             "method": "POST",
             "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Customer Name\",\n  \"email\": \"{{customerEmail}}\",\n  \"password\": \"{{password}}\"\n}", "options": { "raw": { "language": "json" } } },
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Customer Name\",\n  \"email\": \"{{customerEmail}}\",\n  \"password\": \"{{customerPassword}}\"\n}", "options": { "raw": { "language": "json" } } },
             "url": "{{baseUrl}}/api/auth/register"
           }
         },
         {
           "name": "Login admin",
-          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["if (pm.response.code === 200) pm.collectionVariables.set('adminToken', pm.response.json().token);"] } }],
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Admin login succeeds', function () { pm.response.to.have.status(200); });",
+            "if (pm.response.code === 200) {",
+            "  const body = pm.response.json();",
+            "  pm.test('Account has admin role', function () { pm.expect(body.user.role).to.eql('admin'); });",
+            "  pm.collectionVariables.set('adminToken', body.token);",
+            "}"
+          ] } }],
           "request": {
             "method": "POST",
             "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"{{password}}\"\n}", "options": { "raw": { "language": "json" } } },
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"{{adminPassword}}\"\n}", "options": { "raw": { "language": "json" } } },
             "url": "{{baseUrl}}/api/auth/login"
           }
         },
         {
           "name": "Login customer",
-          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["if (pm.response.code === 200) pm.collectionVariables.set('customerToken', pm.response.json().token);"] } }],
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Customer login succeeds', function () { pm.response.to.have.status(200); });",
+            "if (pm.response.code === 200) {",
+            "  const body = pm.response.json();",
+            "  pm.test('Account has customer role', function () { pm.expect(body.user.role).to.eql('customer'); });",
+            "  pm.collectionVariables.set('customerToken', body.token);",
+            "}"
+          ] } }],
           "request": {
             "method": "POST",
             "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\n  \"email\": \"{{customerEmail}}\",\n  \"password\": \"{{password}}\"\n}", "options": { "raw": { "language": "json" } } },
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"{{customerEmail}}\",\n  \"password\": \"{{customerPassword}}\"\n}", "options": { "raw": { "language": "json" } } },
             "url": "{{baseUrl}}/api/auth/login"
           }
         }
@@ -64,35 +99,49 @@
       "item": [
         {
           "name": "Get orders (admin: all / customer: own)",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Orders listed', function () { pm.response.to.have.status(200); });"] } }],
           "request": { "method": "GET", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{customerToken}}", "type": "string" }] }, "url": "{{baseUrl}}/api/orders" }
         },
         {
-          "name": "Get one order",
-          "request": { "method": "GET", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{customerToken}}", "type": "string" }] }, "url": "{{baseUrl}}/api/orders/{{orderId}}" }
-        },
-        {
           "name": "Create order (customer)",
-          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["if (pm.response.code === 201) pm.collectionVariables.set('orderId', pm.response.json().id);"] } }],
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Order created', function () { pm.response.to.have.status(201); });",
+            "if (pm.response.code === 201) {",
+            "  const body = pm.response.json();",
+            "  pm.collectionVariables.set('orderId', body.id || body._id);",
+            "  pm.test('Created order ID was saved', function () { pm.expect(pm.collectionVariables.get('orderId')).to.be.ok; });",
+            "}"
+          ] } }],
           "request": {
             "method": "POST",
             "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{customerToken}}", "type": "string" }] },
             "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\n  \"service\": \"Wash\",\n  \"quantity\": 2,\n  \"pickupDate\": \"2026-12-20\",\n  \"notes\": \"\"\n}", "options": { "raw": { "language": "json" } } },
+            "body": { "mode": "raw", "raw": "{\n  \"service\": \"Wash\",\n  \"quantity\": 2,\n  \"pickupDate\": \"2026-12-20\",\n  \"notes\": \"Postman CRUD test\"\n}", "options": { "raw": { "language": "json" } } },
             "url": "{{baseUrl}}/api/orders"
           }
         },
         {
+          "name": "Get created order",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Order retrieved', function () { pm.response.to.have.status(200); });"] } }],
+          "request": { "method": "GET", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{customerToken}}", "type": "string" }] }, "url": "{{baseUrl}}/api/orders/{{orderId}}" }
+        },
+        {
           "name": "Update order (admin)",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Order updated', function () { pm.response.to.have.status(200); });",
+            "if (pm.response.code === 200) pm.test('Updated quantity is returned', function () { pm.expect(pm.response.json().quantity).to.eql(3); });"
+          ] } }],
           "request": {
             "method": "PUT",
             "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{adminToken}}", "type": "string" }] },
             "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\n  \"service\": \"Wash & Iron\",\n  \"quantity\": 2,\n  \"notes\": \"Updated by admin\"\n}", "options": { "raw": { "language": "json" } } },
+            "body": { "mode": "raw", "raw": "{\n  \"quantity\": 3,\n  \"notes\": \"Updated by Postman\"\n}", "options": { "raw": { "language": "json" } } },
             "url": "{{baseUrl}}/api/orders/{{orderId}}"
           }
         },
         {
           "name": "Update order status (admin)",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Order status updated', function () { pm.response.to.have.status(200); });"] } }],
           "request": {
             "method": "PATCH",
             "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{adminToken}}", "type": "string" }] },
@@ -103,6 +152,10 @@
         },
         {
           "name": "Delete order",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Order deleted', function () { pm.response.to.have.status(200); });",
+            "if (pm.response.code === 200) pm.collectionVariables.unset('orderId');"
+          ] } }],
           "request": { "method": "DELETE", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{adminToken}}", "type": "string" }] }, "url": "{{baseUrl}}/api/orders/{{orderId}}" }
         }
       ]
