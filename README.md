@@ -113,7 +113,7 @@ To create an admin login, the app owner must set `ADMIN_EMAIL` in the backend de
 | PATCH | `/api/orders/:id/status` | Admin; body: `{ "status": "Washing" }` |
 | DELETE | `/api/orders/:id` | Admin, or owner while order status is `Pending` |
 
-Order prices are calculated from the selected service's current price. Supported statuses are `Pending`, `Picked Up`, `Washing`, `Ready`, and `Delivered`.
+Order prices are calculated from the selected service's current price. For compatibility with the older frontend, `Wash & Fold` is accepted and priced using the `Wash` service while retaining the selected label on the order. Supported statuses are `Pending`, `Picked Up`, `Washing`, `Ready`, and `Delivered`.
 
 ### Services
 

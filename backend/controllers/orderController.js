@@ -1,13 +1,21 @@
 const Order = require('../models/Order');
 const Service = require('../models/Service');
 const STATUSES = ['Pending', 'Picked Up', 'Washing', 'Ready', 'Delivered'];
+const SERVICE_ALIASES = new Map([['Wash & Fold', 'Wash']]);
+
+const findService = async (name) => {
+  const service = await Service.findOne({ name });
+  if (service) return service;
+  const canonicalName = SERVICE_ALIASES.get(name);
+  return canonicalName ? Service.findOne({ name: canonicalName }) : null;
+};
 
 exports.create = async (req, res, next) => {
   try {
     const { service, quantity, pickupDate, notes } = req.body;
     const qty = Number(quantity);
     if (!Number.isInteger(qty) || qty < 1) return res.status(400).json({ message: 'Quantity must be a positive whole number' });
-    const selectedService = await Service.findOne({ name: service });
+    const selectedService = await findService(service);
     if (!selectedService) return res.status(400).json({ message: 'Invalid or unavailable service' });
     const order = await Order.create({ userId: req.user.id, customer: req.user.name, service, quantity: qty, price: selectedService.price * qty, pickupDate: pickupDate || '', notes: notes || '' });
     res.status(201).json(order);
@@ -37,7 +45,7 @@ exports.update = async (req, res, next) => {
     const { service, quantity, pickupDate, notes } = req.body;
     let selectedService;
     if (service !== undefined) {
-      selectedService = await Service.findOne({ name: service });
+      selectedService = await findService(service);
       if (!selectedService) return res.status(400).json({ message: 'Invalid or unavailable service' });
       order.service = service;
     }
@@ -49,7 +57,7 @@ exports.update = async (req, res, next) => {
     if (pickupDate !== undefined) order.pickupDate = pickupDate;
     if (notes !== undefined) order.notes = notes;
     if (service !== undefined || quantity !== undefined) {
-      selectedService = selectedService || await Service.findOne({ name: order.service });
+      selectedService = selectedService || await findService(order.service);
       if (!selectedService) return res.status(400).json({ message: 'The order service is no longer available' });
       order.price = selectedService.price * order.quantity;
     }
