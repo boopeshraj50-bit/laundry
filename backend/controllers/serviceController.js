@@ -27,7 +27,7 @@ const normalizeService = (body = {}, partial = false) => {
 
 exports.seedDefaults = async () => {
   const settings = Service.db.collection('app_settings');
-  const markerId = 'default_services_initialized';
+  const markerId = 'default_services_catalog_v2';
   try {
     await settings.insertOne({ _id: markerId, createdAt: new Date() });
   } catch (error) {
@@ -36,7 +36,13 @@ exports.seedDefaults = async () => {
   }
 
   try {
-    if (!await Service.exists({})) await Service.insertMany(DEFAULT_SERVICES);
+    await Service.bulkWrite(DEFAULT_SERVICES.map((service) => ({
+      updateOne: {
+        filter: { name: service.name },
+        update: { $setOnInsert: service },
+        upsert: true,
+      },
+    })));
   } catch (error) {
     await settings.deleteOne({ _id: markerId });
     throw error;

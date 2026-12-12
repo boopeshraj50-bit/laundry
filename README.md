@@ -124,7 +124,7 @@ Order prices are calculated from the selected service's current price. Supported
 | PUT | `/api/services/:id` | Admin; partial updates to `name`, `price`, and/or `description` |
 | DELETE | `/api/services/:id` | Admin |
 
-On the first backend start with an empty services collection, the four current service options are added with their existing prices: Wash (20), Wash & Iron (30), Dry Clean (80), and Iron (10). This is a one-time seed; deleting all services will not cause them to be recreated on restart. Prices are in the app's configured currency.
+The backend runs a one-time migration that fills in any missing built-in service options without replacing existing service prices: Wash (20), Wash & Iron (30), Dry Clean (80), and Iron (10). After migration, deleting a service will not cause it to be recreated on restart. Prices are in the app's configured currency.
 
 ## Important security notes
 - Do not put `MONGODB_URI` or `JWT_SECRET` in frontend environment variables.
