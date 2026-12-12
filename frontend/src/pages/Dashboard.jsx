@@ -14,7 +14,13 @@ export default function Dashboard({ user }) {
     setError('');
     try {
       const { data } = await api.get('/orders');
-      setOrders(Array.isArray(data) ? data : []);
+      const responseOrders = Array.isArray(data) ? data : data?.orders;
+      if (!Array.isArray(responseOrders)) {
+        setOrders([]);
+        setError('Received an unexpected response while loading orders.');
+        return;
+      }
+      setOrders(responseOrders);
     } catch (requestError) {
       setError(requestError.response?.data?.message || 'Failed to load orders. Please try again.');
     } finally {
