@@ -1,14 +1,15 @@
 const Order = require('../models/Order');
-const PRICES = { Wash: 20, 'Wash & Iron': 30, 'Dry Clean': 80, Iron: 10 };
+const Service = require('../models/Service');
 const STATUSES = ['Pending', 'Picked Up', 'Washing', 'Ready', 'Delivered'];
 
 exports.create = async (req, res, next) => {
   try {
     const { service, quantity, pickupDate, notes } = req.body;
     const qty = Number(quantity);
-    if (!PRICES[service]) return res.status(400).json({ message: 'Invalid service' });
     if (!Number.isInteger(qty) || qty < 1) return res.status(400).json({ message: 'Quantity must be a positive whole number' });
-    const order = await Order.create({ userId: req.user.id, customer: req.user.name, service, quantity: qty, price: PRICES[service] * qty, pickupDate: pickupDate || '', notes: notes || '' });
+    const selectedService = await Service.findOne({ name: service });
+    if (!selectedService) return res.status(400).json({ message: 'Invalid or unavailable service' });
+    const order = await Order.create({ userId: req.user.id, customer: req.user.name, service, quantity: qty, price: selectedService.price * qty, pickupDate: pickupDate || '', notes: notes || '' });
     res.status(201).json(order);
   } catch (err) { next(err); }
 };
@@ -34,8 +35,10 @@ exports.update = async (req, res, next) => {
     const order = await Order.findById(req.params.id);
     if (!order) return res.status(404).json({ message: 'Order not found' });
     const { service, quantity, pickupDate, notes } = req.body;
+    let selectedService;
     if (service !== undefined) {
-      if (!PRICES[service]) return res.status(400).json({ message: 'Invalid service' });
+      selectedService = await Service.findOne({ name: service });
+      if (!selectedService) return res.status(400).json({ message: 'Invalid or unavailable service' });
       order.service = service;
     }
     if (quantity !== undefined) {
@@ -45,7 +48,11 @@ exports.update = async (req, res, next) => {
     }
     if (pickupDate !== undefined) order.pickupDate = pickupDate;
     if (notes !== undefined) order.notes = notes;
-    order.price = PRICES[order.service] * order.quantity;
+    if (service !== undefined || quantity !== undefined) {
+      selectedService = selectedService || await Service.findOne({ name: order.service });
+      if (!selectedService) return res.status(400).json({ message: 'The order service is no longer available' });
+      order.price = selectedService.price * order.quantity;
+    }
     await order.save();
     res.json(order);
   } catch (err) { next(err); }

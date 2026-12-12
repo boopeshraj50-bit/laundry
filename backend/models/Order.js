@@ -3,7 +3,7 @@ const mongoose = require('mongoose');
 const orderSchema = new mongoose.Schema({
   userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
   customer: { type: String, required: true },
-  service: { type: String, enum: ['Wash', 'Wash & Iron', 'Dry Clean', 'Iron'], required: true },
+  service: { type: String, required: true },
   quantity: { type: Number, required: true, min: 1 },
   price: { type: Number, required: true },
   pickupDate: { type: String, default: '' },

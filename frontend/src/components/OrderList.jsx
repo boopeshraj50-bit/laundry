@@ -32,7 +32,8 @@ export default function OrderList({ orders, isAdmin, onChange }) {
       setActionError('Quantity must be a positive whole number.');
       return;
     }
-    runAction(order.id, () => api.put(`/orders/${order.id}`, { quantity: parsedQuantity }));
+    const id = order.id || order._id;
+    runAction(id, () => api.put(`/orders/${id}`, { quantity: parsedQuantity }));
   };
 
   if (!orders.length) return <p>No orders yet.</p>;
@@ -55,7 +56,7 @@ export default function OrderList({ orders, isAdmin, onChange }) {
               <td>{order.pickupDate || '-'}</td>
               <td>
                 {isAdmin ? (
-                  <select value={order.status} disabled={busyId === order.id} onChange={(event) => setStatus(order.id || order._id, event.target.value)}>
+                  <select value={order.status} disabled={busyId === (order.id || order._id)} onChange={(event) => setStatus(order.id || order._id, event.target.value)}>
                     {STATUSES.map((status) => <option key={status}>{status}</option>)}
                   </select>
                 ) : <span className="badge">{order.status}</span>}

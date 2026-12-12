@@ -4,6 +4,7 @@ const express = require('express');
 const cors = require('cors');
 const mongoose = require('mongoose');
 const connectDB = require('./db');
+const serviceController = require('./controllers/serviceController');
 const logger = require('./middleware/logger');
 const errorHandler = require('./middleware/errorHandler');
 
@@ -35,6 +36,7 @@ app.get('/health/ready', (req, res) => {
 
 app.use('/api/auth', require('./routes/authRoutes'));
 app.use('/api/orders', require('./routes/orderRoutes'));
+app.use('/api/services', require('./routes/serviceRoutes'));
 app.use((req, res) => res.status(404).json({ message: 'Route not found' }));
 app.use(errorHandler);
 
@@ -46,6 +48,7 @@ async function startServer() {
   }
 
   await connectDB();
+  await serviceController.seedDefaults();
   app.listen(PORT, '0.0.0.0', () => {
     console.log(`Backend listening on port ${PORT}`);
     console.log(`Health check: http://localhost:${PORT}/health`);

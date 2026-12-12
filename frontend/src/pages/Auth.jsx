@@ -38,6 +38,7 @@ export default function Auth({ onLogin }) {
       <input name="password" type="password" placeholder="Password (minimum 8 characters)" value={form.password} onChange={change} minLength="8" required />
       <button disabled={loading}>{loading ? 'Please wait...' : isLogin ? 'Login' : 'Register'}</button>
       {msg && <p className="msg" role="status">{msg}</p>}
+      <p className="auth-hint">Admin access is assigned only to the email configured as <code>ADMIN_EMAIL</code> by the app owner. Register that email, then log in with the password you set.</p>
       <p className="link" role="button" tabIndex={0} onClick={() => { setIsLogin(!isLogin); setMsg(''); }} onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') setIsLogin(!isLogin); }}>
         {isLogin ? 'New user? Register' : 'Have an account? Login'}
       </p>

@@ -85,6 +85,47 @@ Set this Vercel environment variable:
 
 After deployment, ensure Render's `FRONTEND_URL` matches the exact Vercel domain, then redeploy the backend if you changed it.
 
+## API reference
+
+Base URL: `https://laundry-nuyr.onrender.com`
+
+All authenticated endpoints use `Authorization: Bearer <token>`. Import [`postman/Laundry API.postman_collection.json`](./postman/Laundry%20API.postman_collection.json) into Postman, set the `adminEmail`, `customerEmail`, and `password` variables, and run the login requests; their scripts save the tokens.
+
+### Authentication
+
+| Method | Endpoint | Request body |
+| --- | --- | --- |
+| POST | `/api/auth/register` | `{ "name": "Admin Name", "email": "admin@example.com", "password": "password123" }` |
+| POST | `/api/auth/login` | `{ "email": "admin@example.com", "password": "password123" }` |
+
+Registration and login are shared by admins and customers. The account whose email exactly matches the backend's `ADMIN_EMAIL` setting is assigned the admin role; role cannot be selected in the request body. Login returns a bearer token, which the Postman login requests save to the collection variables.
+
+To create an admin login, the app owner must set `ADMIN_EMAIL` in the backend deployment, register using that exact email, and choose a private password during registration. There is no shared/default admin password; do not put credentials in source code or share them in the repository.
+
+### Orders
+
+| Method | Endpoint | Access |
+| --- | --- | --- |
+| GET | `/api/orders` | Admin: all orders; customer: own orders |
+| GET | `/api/orders/:id` | Admin or order owner |
+| POST | `/api/orders` | Customer; body: `{ "service": "Wash", "quantity": 2, "pickupDate": "2026-12-20", "notes": "" }` |
+| PUT | `/api/orders/:id` | Admin; update order fields |
+| PATCH | `/api/orders/:id/status` | Admin; body: `{ "status": "Washing" }` |
+| DELETE | `/api/orders/:id` | Admin, or owner while order status is `Pending` |
+
+Order prices are calculated from the selected service's current price. Supported statuses are `Pending`, `Picked Up`, `Washing`, `Ready`, and `Delivered`.
+
+### Services
+
+| Method | Endpoint | Access |
+| --- | --- | --- |
+| GET | `/api/services` | Public |
+| POST | `/api/services` | Admin; body: `{ "name": "Steam Press", "price": 25, "description": "Optional details" }` |
+| PUT | `/api/services/:id` | Admin; partial updates to `name`, `price`, and/or `description` |
+| DELETE | `/api/services/:id` | Admin |
+
+On the first backend start with an empty services collection, the four current service options are added with their existing prices: Wash (20), Wash & Iron (30), Dry Clean (80), and Iron (10). This is a one-time seed; deleting all services will not cause them to be recreated on restart. Prices are in the app's configured currency.
+
 ## Important security notes
 - Do not put `MONGODB_URI` or `JWT_SECRET` in frontend environment variables.
 - Do not commit `.env` files.
