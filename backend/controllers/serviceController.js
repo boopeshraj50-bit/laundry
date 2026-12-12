@@ -7,11 +7,14 @@ const DEFAULT_SERVICES = [
   { name: 'Iron', price: 10 },
 ];
 
+const normalizeName = (name) => name.trim().toLowerCase();
+
 const normalizeService = (body = {}, partial = false) => {
   const updates = {};
   if (!partial || body.name !== undefined) {
     if (typeof body.name !== 'string' || !body.name.trim()) return { error: 'Service name must be a non-empty string' };
     updates.name = body.name.trim();
+    updates.normalizedName = normalizeName(updates.name);
   }
   if (!partial || body.price !== undefined) {
     const price = Number(body.price);
@@ -36,10 +39,26 @@ exports.seedDefaults = async () => {
   }
 
   try {
+    const existingServices = await Service.collection.find({}, { projection: { name: 1 } }).toArray();
+    if (existingServices.length) {
+      await Service.bulkWrite(existingServices.map((service) => ({
+        updateOne: {
+          filter: { _id: service._id },
+          update: { $set: { normalizedName: normalizeName(service.name) } },
+        },
+      })));
+    }
+
     await Service.bulkWrite(DEFAULT_SERVICES.map((service) => ({
       updateOne: {
-        filter: { name: service.name },
-        update: { $setOnInsert: service },
+        filter: { normalizedName: normalizeName(service.name) },
+        update: {
+          $setOnInsert: {
+            ...service,
+            normalizedName: normalizeName(service.name),
+            description: '',
+          },
+        },
         upsert: true,
       },
     })));
